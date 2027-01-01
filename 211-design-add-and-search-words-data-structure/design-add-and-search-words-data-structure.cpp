@@ -1,80 +1,68 @@
 class WordDictionary {
 public:
+struct node
+{
+    node* children[26];
+    bool eow;
 
-    struct TrieNode {
-        TrieNode* children[26] = {};// All child pointers start as nullptr.
-        bool isEnd = false;
-    };
-
-    TrieNode* root;
-
-    WordDictionary() {
-        // Create the starting node of the trie.
-        root = new TrieNode();
+    node()
+    {
+        for(int i=0;i<26;i++)
+        {
+            children[i]=NULL;
+        }
+        eow=false;
     }
-
-    bool dfs(string& word, int idx, TrieNode* curr){
-
-        // All pattern characters have been matched.
-        // The current node must also end a saved word.
-        if(idx == word.size()){
-
-            return curr->isEnd;
-        }
-
-        char ch = word[idx];
-
-        if(ch == '.'){
-
-            // A dot matches exactly one letter.
-            // Try every existing child with the remaining pattern.
-            for(TrieNode* child : curr->children){
-
-                if(child != NULL && dfs(word, idx+1, child) ){
-                    return true;
-                }
-            }
-
-            // None of the possible letters produced a match.
-            return false;
-        }
-
-        int letter = ch - 'a';
-
-        // An ordinary letter must have a matching child.
-        if(curr->children[letter] == NULL){
-            return false;
-        }
-
-        // Match the remaining pattern from that child.
-        return dfs(word, idx+1, curr->children[letter]);
-
+};
+node* root;
+    WordDictionary() {
+        root=new node();
     }
     
     void addWord(string word) {
-        
-        TrieNode* curr = root;
-
-        for(char ch : word){
-
-            int idx = ch - 'a';
-
-            // Create a node only when this prefix does not exist.
-            if(curr->children[idx] == NULL){
-
-                curr->children[idx] = new TrieNode();
+       node* curr=root;
+        for(int i=0;i<word.length();i++)
+        {
+            int idx=word[i]-'a';
+            if(curr->children[idx]==nullptr)
+            {
+                curr->children[idx]=new node();
             }
-
-            //Move curr to the new Node for this char
-            curr = curr->children[idx];
+            curr=curr->children[idx];
         }
-        // The complete word ends at this node.
-        curr->isEnd = true;
+        curr->eow=true; 
     }
-    
+    bool dfs(int i,node* curr,string &word)
+    {
+       if(i==word.length())
+       {
+        return curr->eow;
+       }
+       if(word[i]=='.')
+       {
+        for(int c=0;c<26;c++)
+        {
+            if(curr->children[c]!=nullptr)
+            {
+                if(dfs(i+1,curr->children[c],word))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+       }
+       else
+       {
+        int idx=word[i]-'a';
+        if(curr->children[idx]==nullptr)
+        {
+            return false;
+        }
+        return dfs(i+1,curr->children[idx],word);
+       }
+    }
     bool search(string word) {
-        
-        return dfs(word, 0, root);
+     return dfs(0,root,word);
     }
 };
-
